@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Laura & Tevon: Non-Clinical Date Night</title>
+<meta name="claude:search" content="A two-player date night card game for one shared phone. Players draw a Spill question and answer it for a point, or pass it on and take a Sip challenge; first to the target score wins. Has a score, challenge timer, undo, custom cards and end-of-night awards. Burgundy and pink cocktail lounge look. Similar to Sip or Spill or Truth or Dare.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{--wine:#4b0d26;--deep:#350719;--rose:#ffc2c4;--red:#f2452f;--lime:#dbe64c;--ink:#35071a;--pale:#ffe9e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:var(--wine);color:var(--pale);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}
+button,select,textarea{font:inherit;color:inherit}
+button{min-height:46px;padding:10px 20px;border:2px solid var(--rose);border-radius:99px;background:none;font-weight:700;cursor:pointer}
+button:hover{background:#ffffff1c}
+button.go{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+button.go:hover{background:#ebf47a}
+button.txt{border-color:transparent;padding-inline:12px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+h2:focus{outline:none}
+#app{min-height:100%;display:flex;flex-direction:column}
+
+/* cover */
+.cover{flex:1;display:grid;grid-template-columns:1.05fr 1fr;align-items:stretch}
+.cover svg{width:100%;height:100%;display:block;background:var(--red)}
+.cover form{padding:clamp(24px,4vw,56px);display:grid;gap:22px;align-content:center;max-width:600px}
+.cover h1{font-size:clamp(34px,5vw,52px)}
+fieldset{border:0;margin:0;padding:0}
+legend{font-weight:700;padding:0;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative;display:flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid #ffc2c466;border-radius:99px;font-weight:600;cursor:pointer}
+.opts input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;cursor:pointer}
+.opts label:has(:checked){background:var(--rose);border-color:var(--rose);color:var(--ink)}
+.opts label:has(:focus-visible){outline:3px solid var(--lime);outline-offset:3px}
+.note{font-size:14px;color:var(--rose);margin-top:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+
+/* table */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 16px;background:var(--deep)}
+.bar b{font:400 17px/1.1 Caprasimo,Georgia,serif}
+.bar div{display:flex;flex:none}
+.bar button{font-size:15px;padding-inline:10px}
+.score{display:grid;grid-template-columns:1fr 1fr}
+.score section{padding:14px clamp(16px,4vw,48px);display:grid;gap:8px;opacity:.72}
+.score section.on{background:var(--rose);color:var(--ink);opacity:1}
+.score h3{font-size:22px;display:flex;justify-content:space-between;align-items:baseline}
+.pips{display:flex;gap:4px}
+.pips i{flex:1;max-width:26px;aspect-ratio:5/7;border-radius:4px;border:2px solid currentColor;opacity:.4}
+.pips i.f{background:var(--red);border-color:var(--red);opacity:1}
+.score button{justify-self:start;border:0;padding:4px 0;min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px 16px 32px;text-align:center}
+.stage h2{font-size:clamp(26px,5vw,38px)}
+.stage>p{max-width:46ch}
+.stage .row{justify-content:center}
+.decks{display:flex;gap:clamp(18px,5vw,48px);justify-content:center;width:100%;padding:6px 0 12px}
+.deck{width:min(40vw,210px);aspect-ratio:5/7;border:0;border-radius:18px;padding:0;color:var(--pale);background:var(--red);box-shadow:0 5px 0 #c22f1d,0 10px 0 #a32313,0 22px 26px #0006;display:grid;place-content:center;gap:4px;font-weight:600}
+.deck:hover{background:#ff5843}
+.deck.sip{background:var(--rose);color:var(--ink);box-shadow:0 5px 0 #e39a9e,0 10px 0 #c97b82,0 22px 26px #0006}
+.deck .big{font-size:clamp(32px,8vw,46px)}
+.deck.off{opacity:.55}
+.deck.one{transform:rotate(-4deg);box-shadow:0 14px 24px #0007}
+.card{width:min(100%,430px);min-height:min(52vh,370px);border-radius:24px;padding:26px 24px;background:var(--red);color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:20px;text-align:left;box-shadow:0 18px 32px #0006;animation:deal .3s ease-out}
+.card.s{background:var(--rose);color:var(--ink)}
+.card p{font:400 clamp(24px,5.6vw,31px)/1.2 Caprasimo,Georgia,serif;overflow-wrap:break-word;text-wrap:pretty}
+.card footer,.card header{font-weight:700;display:flex;justify-content:space-between;gap:12px}
+@keyframes deal{from{transform:translateY(40px) rotate(5deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+
+.awards{width:min(100%,560px);display:grid;gap:4px;text-align:left}
+.awards fieldset{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid #ffc2c44d}
+.awards legend{float:left;margin:0;flex:1 1 180px}
+
+dialog{border:0;border-radius:24px;padding:26px;width:min(92vw,560px);max-height:86vh;overflow:auto;background:var(--pale);color:var(--ink);color-scheme:light}
+dialog::backdrop{background:#1d030dcc}
+dialog h2{font-size:28px;margin-bottom:14px}
+dialog li{margin-bottom:8px}dialog ol,dialog ul{padding-left:22px;margin:0 0 14px}
+dialog h3{font-size:19px;margin:16px 0 8px}
+dialog button{border-color:var(--ink)}dialog button:hover{background:#35071a14}
+dialog :focus-visible{outline-color:var(--red)}
+dialog label{display:grid;gap:6px;font-weight:700;margin-bottom:14px}
+select,textarea{font-size:16px;font-weight:400;width:100%;padding:10px 12px;min-height:46px;border:2px solid var(--ink);border-radius:12px;background:#fff}
+#mine{list-style:none;padding:0;margin-top:16px}
+#mine li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #35071a33;padding-top:8px;overflow-wrap:anywhere}
+@media(max-width:640px){.cover{grid-template-columns:1fr;grid-template-rows:auto 1fr}.cover svg{height:38vh;min-height:230px}.bar b{font-size:15px}.stage{justify-content:flex-start}}
+</style></head><body>
+<div id="app"></div>
+
+<dialog id="rules" aria-labelledby="rh"><h2 id="rh">How to play</h2>
+<ol>
+<li>Pour two drinks. Water, soda and mocktails all count. Alcohol is optional, 21+ and in moderation.</li>
+<li>On your turn, draw a Spill card and read it quietly.</li>
+<li><b>Spill:</b> read it out loud, answer honestly and keep the card for 1 point.</li>
+<li><b>Sip:</b> slide the Spill card face down to the other player and do what the Sip card says.</li>
+<li>A card passed to you is your next turn. Answer it for the point, or take a Sip card too. If you both pass, the card is sealed and out of the game.</li>
+<li>First to the target wins. If the Spill deck runs out or you call it a night, most points wins.</li>
+</ol>
+<h3>House rules</h3>
+<ul>
+<li><b>One free pass each.</b> It seals a question with no Sip card and no explanation.</li>
+<li><b>No shop talk.</b> Mention patients, charts, shifts or a diagnosis and you owe one sip or one sincere compliment. Tap the slip under that player’s name.</li>
+<li><b>Swap any challenge</b> that doesn’t suit you or the place you’re in.</li>
+<li><b>What’s said at the table stays at the table.</b></li>
+</ul>
+<button data-a="close">Back to the game</button></dialog>
+
+<dialog id="own" aria-labelledby="oh"><h2 id="oh">Write your own cards</h2>
+<form id="ownf"><label for="pile">Pile<select id="pile"><option value="q">Spill question</option><option value="c">Sip challenge</option></select></label>
+<label for="txt">Card text<textarea id="txt" rows="3" maxlength="180" required></textarea></label>
+<div class="row"><button class="go">Add card</button><button type="button" data-a="close">Close</button></div></form>
+<p id="ownmsg" role="status" style="margin-top:12px"></p><ul id="mine"></ul></dialog>
+
+<dialog id="sure" aria-labelledby="sh"><h2 id="sh">Start over?</h2><p style="margin-bottom:18px">This clears both scores and reshuffles the cards. Cards you wrote stay.</p>
+<div class="row"><button class="go" data-a="reset">Start over</button><button data-a="close">Keep playing</button></div></dialog>
+
+<script>
+{
+const NAMES=['Laura','Tevon'];
+// {o} becomes the other player's name. Leading * means both players answer.
+const SPILL={
+easy:`What’s a small thing that instantly makes your day better?
+What’s the most ridiculous thing you’ve ever spent real money on?
+*What did you think adulthood would be like when you were ten?
+Which song do you turn up every single time, no matter who’s in the car?
+What’s your most unreasonable food opinion?
+What’s a hobby you quit that you still think about?
+*What’s the best meal you’ve ever had, and who was with you?
+What would you do with a completely free Tuesday and no phone?
+What’s the worst date activity you can imagine being invited to?
+Which fictional character have you taken a little too much inspiration from?
+What’s something you’re weirdly competitive about?
+What’s the last thing that made you laugh until it hurt?
+*If you two opened a tiny shop together, what would it sell?
+What’s a trend you followed that should never be photographed again?
+What’s the best gift you’ve ever been given?
+What are you secretly very good at?`,
+closer:`What’s something you’ve changed your mind about in the last few years?
+When do you feel most like yourself?
+What’s a compliment you’ve never forgotten?
+*What does a really good ordinary day look like to you?
+What’s something you wish people asked you about more often?
+Who shaped the way you love people?
+What’s a risk you’re glad you took?
+What do you need after a hard day, but rarely ask for?
+What’s a tradition you’d like to start?
+*What’s one thing you want more of next year?
+What’s something you’re proud of that never comes up in conversation?
+What’s a fear you’ve mostly outgrown?
+How can someone tell that you truly trust them?
+What place feels like home, even if you never lived there?
+What’s a lesson you had to learn twice?
+What have you noticed about {o} that they might not know you noticed?`,
+flirty:`What was your very first impression of {o}?
+What’s the most attractive thing a person can do without realizing it?
+*What’s your idea of a perfect kiss: place, weather and soundtrack?
+What’s something {o} does that makes you smile every time?
+What’s your most reliable flirting move, and does it work?
+When did you last get butterflies?
+What should {o} wear on your next date?
+What’s the most romantic thing you’ve ever done for someone?
+*Where would you two go if you had to leave for a weekend right now?
+Which song would play when {o} walks into the room?
+What’s a tiny gesture that wins you over completely?
+What’s the boldest thing you’ve done to get someone’s attention?
+What’s your favorite thing about {o}’s face?
+Slow dance in the kitchen or fast dance in public? Defend your answer.
+What’s a date you’ve always wanted to go on but never suggested?
+What did you nearly text {o} but delete?`};
+// kind | seconds | text. "if" cards read "Sip if" or "Admit if".
+const SIP=`c|30|Do your best impression of {o} ordering food.
+c|30|Hold eye contact with {o}. First one to laugh takes a sip.
+c|60|Draw {o}’s portrait without looking at the paper.
+c|60|Tell the story of how you two met as a movie trailer.
+c|30|Name ten things that belong on a perfect picnic. Miss it and take a sip.
+c|60|Slow dance with {o}, music optional.
+c|30|Give a dramatic weather report about tonight’s mood.
+c|60|Teach {o} a dance move you actually use.
+c|20|Give {o} three compliments, none of them about looks.
+c||Let {o} pick the next song. You have to dance in your seat to it.
+c||Speak in your fanciest accent until your next turn.
+c||Make up a toast to {o}. It has to rhyme.
+c||Invent a secret handshake together and use it for the rest of the night.
+c||Swap seats with {o} and act like them until your next turn.
+c||Fold a napkin into a gift for {o} and present it with a speech.
+c||Create a mocktail or cocktail in {o}’s honor. Name it and list the ingredients.
+c||Show {o} the fifth photo in your camera roll and tell its story, or take a sip.
+c||Take a selfie together with your most serious faces.
+c||Plan your next date in exactly three sentences.
+c||Guess {o}’s dream vacation. If you’re wrong, take a sip.
+o||{o} takes a sip and tells you one thing they like about tonight.
+o||{o} asks you any yes-or-no question. Answer it or take a sip.
+o||{o} chooses a word. Whoever says it next takes a sip.
+o||{o} has to sell you the nearest object. If you’re convinced, you both sip.
+b||Link arms and take a sip together.
+b|60|Thumb war, best of three. The loser takes a sip.
+b||Count to three and say your favorite dessert. If they match, high five. If not, both sip.
+b||On three, point to who’s more likely to get lost with a map. That person sips.
+b||Rock, paper, scissors. The winner makes up a rule that lasts until the next Sip card.
+b||Both hide your phones until the next Sip card, unless this one is the game board.
+if||you’ve reread {o}’s texts today.
+if||you changed outfits more than once before this date.
+if||you’ve practiced a conversation in the mirror.
+if||you’ve pretended to like a food to impress someone.
+if||you looked up the menu before arriving anywhere this month.
+if||you’ve thought about work in the last ten minutes.
+if||you’ve told a friend about {o} this week.
+if||you’ve ever waved back at someone who wasn’t waving at you.`;
+const MOODS=[['easy','Easy going'],['closer','Getting closer'],['flirty','Flirty']];
+const AWARDS=['Most honest','Biggest plot twist','Best challenge performance','Smoothest flirt','Most likely to talk shop'];
+const KEY='lt-date-night-v1';
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cover=()=>({phase:'cover',own:[],hist:[],opt:{moods:['easy','closer','flirty'],goal:7,first:'coin',sips:true}});
+let S,timer=0;
+
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>S)};
+const fill=t=>esc(t).replaceAll('{o}',NAMES[1-S.turn]);
+const push=()=>{const {hist,own,opt,...now}=S;S.hist=[...hist,JSON.stringify(now)].slice(-40)};
+const stopTimer=()=>{clearInterval(timer);timer=0};
+
+function begin(){
+  const o=S.opt,mine=k=>S.own.filter(c=>c.pile===k).map(c=>c.pile==='q'?{t:c.t,m:'Your own'}:{k:'c',t:c.t,m:'Your own'});
+  const q=MOODS.filter(m=>o.moods.includes(m[0])).flatMap(([k,m])=>SPILL[k].split('\n').map(t=>({t:t.replace('*',''),both:t[0]==='*',m})));
+  const c=SIP.split('\n').map(l=>{const [k,s,t]=l.split('|');return{k,s:+s,t}});
+  const coin=o.first==='coin';
+  S={phase:'ready',own:S.own,opt:o,hist:[],turn:coin?(Math.random()<.5?0:1):+o.first,coin,
+    spill:shuffle([...q,...mine('q')]),sip:shuffle([...c,...mine('c')]),used:[],
+    pts:[0,0],free:[1,1],shop:[0,0],card:null,passed:false,sipCard:null,sealed:0,votes:{}};
+}
+function drawSip(){
+  if(!S.sip.length){S.sip=shuffle(S.used);S.used=[]}
+  S.sipCard=S.sip.pop();S.used.push(S.sipCard);
+}
+function next(){
+  S.turn=1-S.turn;S.coin=false;S.sipCard=null;
+  S.phase=!S.card&&!S.spill.length?'end':'ready';
+}
+const act={
+  draw(){push();if(!S.card){S.card=S.spill.pop();S.passed=false}S.phase='peek'},
+  spill(){push();S.phase='spill'},
+  kept(){push();S.pts[S.turn]++;S.card=null;S.passed=false;if(S.pts[S.turn]>=S.opt.goal)S.phase='end';else next()},
+  sip(){push();if(S.passed){S.card=null;S.passed=false;S.sealed++}else S.passed=true;drawSip();S.phase='sip'},
+  free(){push();S.free[S.turn]=0;S.card=null;S.passed=false;S.sealed++;next()},
+  swap(){push();drawSip()},
+  done(){push();next()},
+  night(){push();S.phase='end'},
+  undo(){const h=S.hist.pop();if(h)S={...JSON.parse(h),hist:S.hist,own:S.own,opt:S.opt}},
+  shop(b){push();S.shop[+b.dataset.p]++},
+  again(){begin()},
+  setup(){S={...cover(),own:S.own,opt:S.opt}},
+  reset(){$('#sure').close();act.setup()}
+};
+
+const ART=`<svg viewBox="0 0 600 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Two cocktails clinking. A pager marked off duty is sinking in one of them.">
+<circle cx="300" cy="215" r="255" fill="#ff6a4d"/><circle cx="300" cy="215" r="170" fill="#ff8b69"/>
+<path d="M0 505Q300 455 600 505V640H0Z" fill="#4b0d26"/><path d="M0 505Q300 455 600 505V523Q300 473 0 523Z" fill="#771a3b"/>
+<g transform="rotate(-13 150 570)"><rect x="70" y="510" width="118" height="164" rx="13" fill="#ffc2c4"/><text x="129" y="580" text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="36" fill="#35071a">Sip</text></g>
+<g transform="rotate(11 450 570)"><rect x="405" y="506" width="118" height="164" rx="13" fill="#f2452f"/><text x="464" y="577" text-anchor="middle" font-family="Caprasimo,Georgia,serif" font-size="36" fill="#ffe9e6">Spill</text></g>
+<g transform="rotate(10 190 330)">
+<path d="M92 205H290L270 440Q268 456 250 456H132Q114 456 112 440Z" fill="#ffe9e6" opacity=".5"/>
+<path d="M99 268H284L271 424Q269 438 254 438H128Q113 438 112 424Z" fill="#dbe64c"/>
+<path d="M232 268H284L271 424Q269 438 254 438H216Z" fill="#b5c22f"/>
+<g transform="rotate(-20 185 330)"><rect x="126" y="286" width="118" height="80" rx="13" fill="#35071a"/><rect x="138" y="298" width="94" height="36" rx="5" fill="#ffc2c4"/><text x="185" y="322" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="16" fill="#35071a">Off duty</text><circle cx="152" cy="350" r="6" fill="#f2452f"/><circle cx="174" cy="350" r="6" fill="#ffc2c4"/><rect x="194" y="345" width="36" height="10" rx="5" fill="#ffc2c4"/></g>
+<circle cx="140" cy="395" r="7" fill="#f3f8b2"/><circle cx="158" cy="415" r="5" fill="#f3f8b2"/><circle cx="240" cy="392" r="6" fill="#f3f8b2"/>
+<path d="M108 222L124 425" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/></g>
+<g transform="rotate(-11 430 330)">
+<path d="M322 200H536Q528 318 429 322Q330 318 322 200Z" fill="#ffe9e6" opacity=".55"/>
+<path d="M328 234H530Q516 308 429 311Q342 308 328 234Z" fill="#a3143f"/><path d="M450 234H530Q516 308 440 311Q462 280 450 234Z" fill="#7c0c31"/>
+<path d="M423 320H435V442H423Z" fill="#ffe9e6"/><ellipse cx="429" cy="448" rx="62" ry="11" fill="#ffe9e6"/><ellipse cx="444" cy="450" rx="44" ry="7" fill="#ffc2c4"/>
+<path d="M382 270L500 168" stroke="#35071a" stroke-width="5" stroke-linecap="round"/><circle cx="430" cy="229" r="17" fill="#dbe64c"/><circle cx="457" cy="205" r="17" fill="#dbe64c"/><circle cx="462" cy="200" r="5" fill="#f2452f"/><circle cx="435" cy="224" r="5" fill="#f2452f"/>
+<path d="M340 214Q346 270 378 296" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".7"/></g>
+<g fill="#dbe64c"><path d="M296 160q-19-31 0-58q19 27 0 58Z"/><path d="M250 164q-31-13-37-42q30 9 37 42Z"/><path d="M342 160q5-33 34-44q-3 32-34 44Z"/><circle cx="262" cy="90" r="8"/><circle cx="336" cy="76" r="10"/></g></svg>`;
+
+const radio=(id,name,val,label,on,type='radio')=>`<label for="${id}"><input type="${type}" id="${id}" name="${name}" value="${val}"${on?' checked':''}>${label}</label>`;
+const views={
+  cover(){const o=S.opt;return `<main class="cover">${ART}<form id="setup"><div><h1>Laura & Tevon: Non-Clinical Date Night</h1><p style="margin-top:12px">Answer the question for a point, or pass it across the table and take a challenge.</p></div>
+<fieldset><legend>Questions in the deck</legend><div class="opts">${MOODS.map(([k,l])=>radio('m-'+k,'moods',k,l,o.moods.includes(k),'checkbox')).join('')}</div></fieldset>
+<fieldset><legend>Who goes first</legend><div class="opts">${radio('f-c','first','coin','Coin toss',o.first==='coin')}${NAMES.map((n,i)=>radio('f-'+i,'first',i,n,o.first===''+i)).join('')}</div><p class="note">The longest name usually starts. You both have five letters.</p></fieldset>
+<fieldset><legend>Play to</legend><div class="opts">${[5,7,10].map(n=>radio('g-'+n,'goal',n,n+' points',o.goal===n)).join('')}</div></fieldset>
+<fieldset><legend>Confession cards say</legend><div class="opts">${radio('s-1','sips',1,'Sip if…',o.sips)}${radio('s-0','sips',0,'Admit if…',!o.sips)}</div></fieldset>
+<div class="row"><button class="go">Shuffle and start</button><button type="button" data-a="rules">How to play</button><button type="button" class="txt" data-a="own">Write your own cards</button></div></form></main>`},
+  ready(){const me=NAMES[S.turn],you=NAMES[1-S.turn];return S.card
+    ?`<h2 tabindex="-1">${me}, ${you} passed you this one</h2><div class="decks"><button class="deck one" data-a="draw"><span class="big">Spill</span>Tap to look</button></div><p>Take the phone and read it quietly.</p>`
+    :`<h2 tabindex="-1">${S.coin?`The coin picked ${me}`:`${me}’s turn`}</h2><div class="decks"><button class="deck" data-a="draw"><span class="big">Spill</span>${S.spill.length} left, tap to draw</button><div class="deck sip off"><span class="big">Sip</span>If you pass</div></div><p>Take the phone and read your card quietly.</p>`},
+  peek(){return `<h2 tabindex="-1">For ${NAMES[S.turn]}’s eyes only</h2>${qcard()}<div class="row"><button class="go" data-a="spill">Spill it</button><button data-a="sip">Sip instead</button>${S.free[S.turn]?'<button class="txt" data-a="free">Use my free pass</button>':''}</div><p>${S.passed?'If you sip too, this card is sealed for good.':`If you sip, ${NAMES[1-S.turn]} gets this card next.`}</p>`},
+  spill(){return `<h2 tabindex="-1">Read it out loud, ${NAMES[S.turn]}</h2>${qcard()}<div class="row"><button class="go" data-a="kept">Answered, keep the card</button></div>`},
+  sip(){const c=S.sipCard,who={c:NAMES[S.turn],o:NAMES[1-S.turn],b:'Both of you',if:'Both of you'}[c.k];
+    return `<h2 tabindex="-1">${NAMES[S.turn]} drew a Sip card</h2><article class="card s"><header><span>Sip</span></header><p>${c.k==='if'?(S.opt.sips?'Sip if ':'Admit it if '):''}${fill(c.t)}</p><footer><span>For ${who==='Both of you'?'both of you':who}</span><span>${c.m||''}</span></footer></article>
+<div class="row">${c.s?`<button data-a="time" data-s="${c.s}">Start ${c.s} seconds</button>`:''}<button class="go" data-a="done">Done, ${NAMES[1-S.turn]}’s turn</button><button class="txt" data-a="swap">Swap this one</button></div>`},
+  end(){const [a,b]=S.pts,w=a===b?-1:a>b?0:1;return `<h2 tabindex="-1">${w<0?`A tie at ${a} each`:`${NAMES[w]} wins, ${Math.max(a,b)} to ${Math.min(a,b)}`}</h2><p>${w<0?'Plan the next date together.':`${NAMES[w]} picks the next date. ${NAMES[1-w]} brings the snacks.`} ${S.sealed?`${S.sealed} ${S.sealed===1?'question stays':'questions stay'} sealed.`:'No question was left sealed.'}</p>
+<div class="awards">${AWARDS.map((t,i)=>`<fieldset><legend>${t}</legend><div class="opts">${NAMES.map((n,p)=>radio(`v${i}-${p}`,'v'+i,p,n,S.votes[i]===p)).join('')}</div></fieldset>`).join('')}</div>
+<p>What’s said at the table stays at the table.</p><div class="row"><button class="go" data-a="again">Play again</button><button data-a="setup">Change the deck</button></div>`}
+};
+const qcard=()=>`<article class="card"><header><span>Spill</span><span>1 point</span></header><p>${fill(S.card.t)}</p><footer><span>${S.card.m}</span><span>${S.card.both?'Both of you answer':''}</span></footer></article>`;
+const score=()=>`<div class="score">${NAMES.map((n,i)=>`<section class="${S.turn===i&&S.phase!=='end'?'on':''}" aria-label="${n}"><h3>${n}<span>${S.pts[i]}</span></h3><div class="pips" aria-hidden="true">${Array.from({length:S.opt.goal},(_,k)=>`<i class="${k<S.pts[i]?'f':''}"></i>`).join('')}</div><button data-a="shop" data-p="${i}" aria-label="${n} talked shop. ${S.shop[i]} so far">Talked shop: ${S.shop[i]}</button></section>`).join('')}</div>`;
+
+function render(focus){
+  stopTimer();
+  app.innerHTML=S.phase==='cover'?views.cover():`<header class="bar"><b>Non-Clinical Date Night</b><div><button class="txt" data-a="undo"${S.hist.length?'':' disabled'}>Undo</button><button class="txt" data-a="rules">Rules</button><button class="txt" data-a="sure">Restart</button></div></header>${score()}<main class="stage">${views[S.phase]()}${S.phase==='ready'?'<button class="txt" data-a="night">Call it a night</button>':''}</main>`;
+  if(focus)app.querySelector('h2')?.focus({preventScroll:true});
+  save();
+}
+function mine(){
+  $('#mine').innerHTML=S.own.map((c,i)=>`<li><span><b>${c.pile==='q'?'Spill':'Sip'}:</b> ${esc(c.t)}</span><button data-a="del" data-i="${i}" aria-label="Remove card ${i+1}">Remove</button></li>`).join('');
+}
+function countdown(b){
+  if(timer)return;
+  const end=Date.now()+b.dataset.s*1000;
+  const tick=()=>{const n=Math.ceil((end-Date.now())/1000);b.textContent=n>0?n+' seconds left':'Time’s up';if(n<=0)stopTimer()};
+  timer=setInterval(tick,200);tick();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='close')return b.closest('dialog').close();
+  if(a==='time')return countdown(b);
+  if(a==='del'){S.own.splice(+b.dataset.i,1);mine();return save()}
+  if(['rules','own','sure'].includes(a)){if(a==='own'){$('#ownmsg').textContent='';mine()}return $('#'+a).showModal()}
+  if(a==='shop'){act.shop(b);b.textContent='Talked shop: '+S.shop[+b.dataset.p];b.setAttribute('aria-label',`${NAMES[+b.dataset.p]} talked shop. ${S.shop[+b.dataset.p]} so far`);app.querySelector('[data-a=undo]').disabled=false;return save()}
+  act[a]?.(b);render(true);scrollTo(0,0);
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.form?.id==='setup'){
+    const f=new FormData(t.form),moods=f.getAll('moods');
+    if(!moods.length){t.checked=true;moods.push(t.value)}
+    S.opt={moods,goal:+f.get('goal'),first:f.get('first'),sips:f.get('sips')==='1'};save();
+  }else if(/^v\d$/.test(t.name)){S.votes[t.name[1]]=+t.value;save()}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='setup'){begin();render(true);scrollTo(0,0)}
+  else{const t=$('#txt').value.trim();if(!t)return;S.own.push({pile:$('#pile').value,t});$('#txt').value='';$('#ownmsg').textContent='Added. It’ll be shuffled in when you start.';mine();save();$('#txt').focus()}
+});
+function start(d){
+  let old=null;try{old=JSON.parse(localStorage.getItem(KEY))}catch{}
+  S=d?.phase?d:old?.phase?old:cover();render();
+}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

@@ -1,0 +1,149 @@
+{
+  "document_type": "postgresql_table_schema",
+  "schema_document_version": 1,
+  "database_engine": "PostgreSQL",
+  "table_name": "date_night_sip_challenges",
+  "schema_name": null,
+  "schema_resolution": "Unqualified table name; actual schema depends on the PostgreSQL search_path.",
+  "purpose": "A player draws a conditional Sip if challenge; the condition determines whether it applies.",
+  "sql_ddl": "CREATE TABLE date_night_sip_challenges (\n    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    category TEXT NOT NULL,\n    challenge TEXT NOT NULL UNIQUE\n);",
+  "columns": [
+    {
+      "name": "id",
+      "postgresql_type": "BIGINT",
+      "nullable": false,
+      "primary_key": true,
+      "unique": true,
+      "generated": "ALWAYS AS IDENTITY",
+      "insertable_by_default": false,
+      "description": "Database-generated identifier; unique within this table only."
+    },
+    {
+      "name": "category",
+      "postgresql_type": "TEXT",
+      "nullable": false,
+      "primary_key": false,
+      "unique": false,
+      "generated": null,
+      "default": null,
+      "description": "Human-readable grouping label. Existing seed categories are examples, not enforced enum values."
+    },
+    {
+      "name": "challenge",
+      "postgresql_type": "TEXT",
+      "nullable": false,
+      "primary_key": false,
+      "unique": true,
+      "generated": null,
+      "default": null,
+      "description": "Full conditional challenge text, including the Sip if prefix."
+    }
+  ],
+  "constraints": [
+    {
+      "type": "PRIMARY KEY",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "type": "UNIQUE",
+      "columns": [
+        "challenge"
+      ]
+    },
+    {
+      "type": "NOT NULL",
+      "columns": [
+        "id",
+        "category",
+        "challenge"
+      ]
+    }
+  ],
+  "foreign_keys": [],
+  "relationships": [],
+  "additional_indexes": [],
+  "implicit_indexes": "PostgreSQL creates indexes to enforce the primary key and unique constraint. No explicit additional indexes are defined.",
+  "seed_data": {
+    "source_sql_file": "date_night_sip_challenges.sql",
+    "expected_initial_record_count": 150,
+    "categories": [
+      {
+        "value": "Exes, Crushes & Dating Disasters",
+        "expected_initial_record_count": 25
+      },
+      {
+        "value": "Embarrassing Confessions",
+        "expected_initial_record_count": 25
+      },
+      {
+        "value": "Social Media & Digital Mischief",
+        "expected_initial_record_count": 25
+      },
+      {
+        "value": "Petty, Petty, Petty",
+        "expected_initial_record_count": 25
+      },
+      {
+        "value": "Couples, Flirting & Chemistry",
+        "expected_initial_record_count": 25
+      },
+      {
+        "value": "Paging Dr. Sip",
+        "expected_initial_record_count": 25
+      }
+    ],
+    "category_values_enforced_by_database": false,
+    "example_insert_record": {
+      "category": "Exes, Crushes & Dating Disasters",
+      "challenge": "Sip if you've stayed logged into an ex's streaming service after the breakup."
+    },
+    "record_count_note": "Expected from supplied seed script. Live database count is not verified and can change."
+  },
+  "application_contract": {
+    "card_type": "sip",
+    "card_type_storage": "Application-level discriminator; not a database column.",
+    "card_identifier": "Use a composite application identifier of card_type and id when mixing Spill and Sip cards.",
+    "read_fields": [
+      "id",
+      "category",
+      "challenge"
+    ],
+    "insert_fields": [
+      "category",
+      "challenge"
+    ],
+    "update_fields": [
+      "category",
+      "challenge"
+    ],
+    "database_enforced_content_uniqueness": true,
+    "state_not_stored": [
+      "game sessions",
+      "player identities",
+      "previously drawn cards",
+      "answers",
+      "sip counters",
+      "card ordering",
+      "timestamps"
+    ],
+    "draw_behavior": "Random selection is with replacement unless the application excludes previously drawn card IDs. The database does not track draws."
+  },
+  "example_queries": {
+    "random_card": "SELECT id, category, challenge FROM date_night_sip_challenges ORDER BY RANDOM() LIMIT 1;",
+    "random_card_by_category": "SELECT id, category, challenge FROM date_night_sip_challenges WHERE category = $1 ORDER BY RANDOM() LIMIT 1;",
+    "get_card_by_id": "SELECT id, category, challenge FROM date_night_sip_challenges WHERE id = $1;",
+    "list_categories": "SELECT category, COUNT(*) AS card_count FROM date_night_sip_challenges GROUP BY category ORDER BY category;",
+    "insert_card_idempotently": "INSERT INTO date_night_sip_challenges (category, challenge) VALUES ($1, $2) ON CONFLICT (challenge) DO NOTHING RETURNING id;",
+    "random_card_excluding_drawn_ids": "SELECT id, category, challenge FROM date_night_sip_challenges WHERE NOT (id = ANY($1::bigint[])) ORDER BY RANDOM() LIMIT 1;"
+  },
+  "notes_for_llm": [
+    "Use the precise physical column names in this document.",
+    "Do not invent an id value on insert; let PostgreSQL generate it.",
+    "Use parameterized queries for dynamic inputs.",
+    "Do not assume category is an enum, lookup table, foreign key, or globally shared identifier.",
+    "Do not assume BIGINT ids are contiguous or globally unique across card tables.",
+    "ORDER BY RANDOM() is suitable for these small seed tables; reconsider if the dataset grows substantially."
+  ]
+}

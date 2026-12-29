@@ -1,17 +1,53 @@
 name: date-nite
 services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: date_night
+      POSTGRES_PASSWORD: &admin ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "date_night"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  # Creates the read-only user and loads the cards into empty tables, then exits.
+  seed:
+    image: postgres:17-bookworm
+    command: ["sh", "/db/load.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGDATABASE: date_night
+      PGPASSWORD: *admin
+      READER_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - ./db:/db:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
   game:
     build: .
     image: date-nite
     restart: unless-stopped
     environment:
-      DATABASE_URL: ${DATABASE_URL:?Copy .env.example to .env and set DATABASE_URL}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://date_night_reader:${DB_PASSWORD}@db:5432/date_night}
       TLS_CERT: ${TLS_CERT:-}
       TLS_KEY: ${TLS_KEY:-}
     user: "${RUN_AS:-65534:65534}"
     volumes:
       - "${CERT_DIR:-./certs}:/certs:ro"
     ports:
-      - "${PORT:-8080}:8000"
+      - "${BIND_ADDRESS:-0.0.0.0}:${PORT:-8080}:8000"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+volumes:
+  db-data:

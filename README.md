@@ -1,18 +1,31 @@
 # Laura & Tevon: Non-Clinical Date Night
 
-A two-player card game for one shared phone. One container serves the game and a
-read-only API; the cards live in an external PostgreSQL database.
+A two-player card game for one shared phone. Docker Compose runs the game, a
+read-only API and a PostgreSQL database that holds the cards.
 
 ## Run it
 
-1. Make sure the database has both tables described in `schemas/`, with cards in them.
-2. `cp .env.example .env`, then set `DATABASE_URL`.
-3. `docker compose up -d --build`
-4. Open `http://<this computer's address>:8080` on a phone on the same network.
+1. `cp .env.example .env`, then set `DB_ADMIN_PASSWORD` and `DB_PASSWORD`.
+2. `docker compose up -d --build`
+3. Open `http://<this computer's address>:8080` on a phone on the same network.
 
-The app only runs `SELECT`. It never creates, seeds or changes tables.
+The `seed` service runs at each start and loads
+`db/date_night_complete_schema_and_seed.sql` only if a card table is missing or empty. `docker compose logs seed` shows what it did. The database is reachable
+only from the other containers, and the game's user can only read.
 
-There is no sign-in: anyone who can reach the port can read the cards.
+**Reload the cards** after editing the seed script. This deletes the database first:
+
+    docker compose down -v && docker compose up -d
+
+**Use an external PostgreSQL** by setting `DATABASE_URL`, then start only the game:
+
+    docker compose up -d --build --no-deps game
+
+It needs both tables described in `schemas/`; the game only runs `SELECT` on it.
+For a database on the Docker host itself, use `host.docker.internal` as the host.
+
+There is no sign-in: anyone who can reach the port can play and read the cards.
+On a machine with a public address, set `BIND_ADDRESS` in `.env` to limit that.
 Scores and cards players write themselves stay in that phone's browser.
 
 ## TLS certificates

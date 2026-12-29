@@ -1,7 +1,8 @@
 # Traefik v3 dynamic configuration for Date Night (file provider).
 # Copy to the folder named in --providers.file.directory, such as
-# /opt/traefik/dynamic. Set these two values first.
-{{ $host := "datenight.example.com" }}
+# /opt/traefik/dynamic, once DNS for $host points at the Traefik server.
+# Before that, every certificate request fails and counts toward a limit.
+{{ $host := "date-nite.live" }}
 {{ $backend := "http://100.95.208.12:8080" }}
 
 http:

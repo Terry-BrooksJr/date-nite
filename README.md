@@ -62,8 +62,8 @@ Let's Encrypt's `live/` folder does, copy the real files in.
 provider. It expects an HTTPS entrypoint named `websecure` and a certificate
 resolver named `le`.
 
-1. Point the domain's DNS at the Traefik server.
-2. Set `$host` and `$backend` at the top of the file. The Traefik server must be
+1. Point DNS for `date-nite.live` at the Traefik server, and wait until it resolves.
+2. Check `$host` and `$backend` at the top of the file. The Traefik server must be
    able to reach `$backend`.
 3. Copy it into Traefik's dynamic folder. Traefik loads it without a restart.
 

@@ -70,6 +70,10 @@ button.deck:hover{background-color:#ec3f2a;filter:brightness(1.07)}
 .card.s{background:var(--rose);color:var(--ink)}
 .card p{font:400 clamp(24px,5.6vw,31px)/1.2 Caprasimo,Georgia,serif;overflow-wrap:break-word;text-wrap:pretty}
 .card footer,.card header{font-weight:700;display:flex;justify-content:space-between;gap:12px}
+img.cat{width:36px;height:36px;flex:none}
+.opts label:has(.cat){gap:8px;padding:4px 16px 4px 5px}
+.card footer{align-items:center;justify-content:flex-start}
+.card .cat{width:72px;height:72px}
 @keyframes deal{from{transform:translateY(40px) rotate(5deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 
@@ -136,6 +140,8 @@ let S;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}window.claude?.hot?.snapshot?.(()=>S)};
 // Categories are only unique within a card type, so options store both.
 const catKey=c=>c.card_type+'|'+c.category;
+// A category's icon is found by its name: "Paging Dr. Spill" -> icons/spill/paging-dr-spill.png
+const icon=(type,category)=>`<img class="cat" src="assets/icons/${type}/${category.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}.png" alt="">`;
 const api=async path=>{const res=await fetch('api/'+path),body=await res.json().catch(()=>({}));if(!res.ok)throw Error(body.detail||'The game server had a problem.');return body};
 const push=()=>{const {hist,own,opt,...now}=S;S.hist=[...hist,JSON.stringify(now)].slice(-25)};
 
@@ -189,7 +195,7 @@ const act={
 const ART=`<div class="poster"><img src="assets/poster.webp" width="1086" height="1448" alt="Two cocktails clinking on a small table. A pager is sinking in one of them."></div>`;
 
 const radio=(id,name,val,label,on,type='radio')=>`<label for="${id}"><input type="${type}" id="${id}" name="${name}" value="${val}"${on?' checked':''}>${label}</label>`;
-const cats=(type,title)=>`<fieldset><legend>${title}</legend><div class="opts">${CATS.map((c,i)=>c.card_type===type?radio('c-'+i,type,i,esc(c.category),!S.opt.off.includes(catKey(c)),'checkbox'):'').join('')}</div></fieldset>`;
+const cats=(type,title)=>`<fieldset><legend>${title}</legend><div class="opts">${CATS.map((c,i)=>c.card_type===type?radio('c-'+i,type,i,icon(type,c.category)+esc(c.category),!S.opt.off.includes(catKey(c)),'checkbox'):'').join('')}</div></fieldset>`;
 const views={
   cover(){const o=S.opt;return `<main class="cover">${ART}<form id="setup"><div><h1 class="sr">Haley & Tevon: Non-Clinical Date Night</h1><p class="lead">Answer the question for a point, or pass it across the table and draw a Sip card.</p></div>
 ${CATS?cats('spill','Spill questions')+cats('sip','Sip cards'):''}
@@ -203,13 +209,13 @@ ${CATS?cats('spill','Spill questions')+cats('sip','Sip cards'):''}
   peek(){return `<h2 tabindex="-1">For ${NAMES[S.turn]}’s eyes only</h2>${qcard()}<div class="row"><button class="go" data-a="spill">Spill it</button><button data-a="sip">Sip instead</button>${S.free[S.turn]?'<button class="txt" data-a="free">Use my free pass</button>':''}</div><p>${S.passed?'If you sip too, this card is sealed for good.':`If you sip, ${NAMES[1-S.turn]} gets this card next.`}</p>`},
   spill(){return `<h2 tabindex="-1">Read it out loud, ${NAMES[S.turn]}</h2>${qcard()}<div class="row"><button class="go" data-a="kept">Answered, keep the card</button></div>`},
   sip(){const c=S.sipCard;
-    return `<h2 tabindex="-1">${NAMES[S.turn]} drew a Sip card</h2><article class="card s"><header><span>Sip</span></header><p>${esc(S.opt.sips?c.t:c.t.replace(/^sip if\b/i,'Admit it if'))}</p><footer><span>${esc(c.m)}</span></footer></article>
+    return `<h2 tabindex="-1">${NAMES[S.turn]} drew a Sip card</h2><article class="card s"><header><span>Sip</span></header><p>${esc(S.opt.sips?c.t:c.t.replace(/^sip if\b/i,'Admit it if'))}</p><footer>${c.key?icon('sip',c.m):''}<span>${esc(c.m)}</span></footer></article>
 <p>If it’s true, ${S.opt.sips?'take a sip':'own up to it'}. If not, you’re off the hook.</p><div class="row"><button class="go" data-a="done">Done, ${NAMES[1-S.turn]}’s turn</button><button class="txt" data-a="swap">Swap this one</button></div>`},
   end(){const [a,b]=S.pts,w=a===b?-1:a>b?0:1;return `<div class="toast" role="img" aria-label="Two empty glasses leaning together under falling confetti"></div><h2 tabindex="-1">${w<0?`A tie at ${a} each`:`${NAMES[w]} wins, ${Math.max(a,b)} to ${Math.min(a,b)}`}</h2><p>${w<0?'Plan the next date together.':`${NAMES[w]} picks the next date. ${NAMES[1-w]} brings the snacks.`} ${S.sealed?`${S.sealed} ${S.sealed===1?'question stays':'questions stay'} sealed.`:'No question was left sealed.'}</p>
 <div class="awards">${AWARDS.map((t,i)=>`<fieldset><legend>${t}</legend><div class="opts">${NAMES.map((n,p)=>radio(`v${i}-${p}`,'v'+i,p,n,S.votes[i]===p)).join('')}</div></fieldset>`).join('')}</div>
 <p>What’s said at the table stays at the table.</p><div class="row"><button class="go" data-a="again">Play again</button><button data-a="setup">Change the deck</button></div><p id="msg" role="status"></p>`}
 };
-const qcard=()=>`<article class="card"><header><span>Spill</span><span>1 point</span></header><p>${esc(S.card.t)}</p><footer><span>${esc(S.card.m)}</span></footer></article>`;
+const qcard=()=>`<article class="card"><header><span>Spill</span><span>1 point</span></header><p>${esc(S.card.t)}</p><footer>${S.card.key?icon('spill',S.card.m):''}<span>${esc(S.card.m)}</span></footer></article>`;
 const score=()=>`<div class="score">${NAMES.map((n,i)=>`<section class="${S.turn===i&&S.phase!=='end'?'on':''}" aria-label="${n}"><h3>${n}<span>${S.pts[i]}</span></h3><div class="pips" aria-hidden="true">${Array.from({length:S.opt.goal},(_,k)=>`<i class="${k<S.pts[i]?'f':''}"></i>`).join('')}</div><button data-a="shop" data-p="${i}" aria-label="${n} talked shop. ${S.shop[i]} so far">Talked shop: ${S.shop[i]}</button></section>`).join('')}</div>`;
 
 function render(focus){
@@ -230,6 +236,8 @@ document.addEventListener('click',e=>{
   if(a==='retry')return online(load);
   act[a]?.(b);render(true);scrollTo(0,0);
 });
+// A category without an icon file shows its name alone.
+document.addEventListener('error',e=>{if(e.target.matches?.('img.cat'))e.target.remove()},true);
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.form?.id==='setup'){

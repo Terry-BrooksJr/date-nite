@@ -1,4 +1,4 @@
-# Laura & Tevon: Non-Clinical Date Night
+# Haley & Tevon: Non-Clinical Date Night
 
 A two-player card game for one shared phone. Docker Compose runs the game, a
 read-only API and a PostgreSQL database that holds the cards.
@@ -55,6 +55,20 @@ that, run the container as the owner: set `RUN_AS` to the output of
 Run `docker compose up -d` after changing `.env`, and `docker compose restart`
 after renewing a certificate. If `certs/` holds links to files elsewhere, as
 Let's Encrypt's `live/` folder does, copy the real files in.
+
+## Behind Traefik
+
+`traefik/date-nite.yaml` is a dynamic configuration for Traefik v3's file
+provider. It expects an HTTPS entrypoint named `websecure` and a certificate
+resolver named `le`.
+
+1. Point the domain's DNS at the Traefik server.
+2. Set `$host` and `$backend` at the top of the file. The Traefik server must be
+   able to reach `$backend`.
+3. Copy it into Traefik's dynamic folder. Traefik loads it without a restart.
+
+Leave `TLS_CERT` and `TLS_KEY` empty in `.env`: Traefik handles HTTPS. The game has
+no sign-in, so turn on `date-nite-login` in that file to keep a public address private.
 
 ## API
 

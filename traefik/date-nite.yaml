@@ -1,0 +1,54 @@
+# Traefik v3 dynamic configuration for Date Night (file provider).
+# Copy to the folder named in --providers.file.directory, such as
+# /opt/traefik/dynamic. Set these two values first.
+{{ $host := "datenight.example.com" }}
+{{ $backend := "http://100.95.208.12:8080" }}
+
+http:
+  routers:
+    date-nite:
+      rule: "Host(`{{ $host }}`)"
+      entryPoints:
+        - websecure
+      service: date-nite
+      middlewares:
+        # Remove the comment mark to ask for a password. See date-nite-login below.
+        # - date-nite-login
+        - date-nite-limit
+        - date-nite-headers
+      tls:
+        certResolver: le
+
+  services:
+    date-nite:
+      loadBalancer:
+        servers:
+          - url: "{{ $backend }}"
+        # Checks the page, not /api/health, so that a database problem still
+        # shows the game's own message.
+        healthCheck:
+          path: /
+          interval: 30s
+          timeout: 5s
+
+  middlewares:
+    date-nite-limit:
+      rateLimit:
+        average: 20
+        burst: 60
+
+    date-nite-headers:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        frameDeny: true
+        referrerPolicy: no-referrer
+        customResponseHeaders:
+          X-Robots-Tag: "noindex, nofollow"
+
+    # Create the file with: htpasswd -nB date > date-nite.htpasswd
+    # The path is the one inside the Traefik container.
+    # date-nite-login:
+    #   basicAuth:
+    #     usersFile: /etc/traefik/dynamic/date-nite.htpasswd
+    #     removeHeader: true

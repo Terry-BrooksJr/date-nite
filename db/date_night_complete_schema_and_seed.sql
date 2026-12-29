@@ -1,4 +1,4 @@
--- Laura & Tevon: Non-Clinical Date Night
+-- Haley & Tevon: Non-Clinical Date Night
 -- Complete PostgreSQL schema and seed data: 325 cards.
 -- 175 Spill questions + 150 Sip challenges.
 -- Non-destructive: existing tables and records are retained.

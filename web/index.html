@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Laura & Tevon: Non-Clinical Date Night</title>
+<title>Haley & Tevon: Non-Clinical Date Night</title>
 <meta name="claude:search" content="A two-player date night card game for one shared phone. Players draw a Spill question and answer it for a point, or pass it on and take a Sip challenge; first to the target score wins. Has a score, undo, custom cards and end-of-night awards. Burgundy and pink cocktail lounge look with illustrated card backs. Similar to Sip or Spill or Truth or Dare.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700&display=swap">
@@ -26,7 +26,7 @@ h2:focus{outline:none}
 
 /* cover */
 .cover{flex:1;display:grid;grid-template-columns:max(51vw,75vh) 1fr;align-items:stretch}
-.poster{background:#e53421}
+.poster{background:#ee402c}
 .poster img{width:100%;height:100vh;display:block;position:sticky;top:0;object-fit:cover;object-position:top}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cover form{padding:clamp(24px,4vw,56px);display:grid;gap:22px;align-content:center;max-width:600px}
@@ -123,7 +123,7 @@ select,textarea{font-size:16px;font-weight:400;width:100%;padding:10px 12px;min-
 
 <script>
 {
-const NAMES=['Laura','Tevon'];
+const NAMES=['Haley','Tevon'];
 const AWARDS=['Most honest','Biggest plot twist','Best confession','Smoothest flirt','Most likely to talk shop'];
 const KEY='lt-date-night-v2';
 let CATS=null; // [{card_type,category,card_count}] from the API
@@ -191,7 +191,7 @@ const ART=`<div class="poster"><img src="assets/poster.webp" width="1086" height
 const radio=(id,name,val,label,on,type='radio')=>`<label for="${id}"><input type="${type}" id="${id}" name="${name}" value="${val}"${on?' checked':''}>${label}</label>`;
 const cats=(type,title)=>`<fieldset><legend>${title}</legend><div class="opts">${CATS.map((c,i)=>c.card_type===type?radio('c-'+i,type,i,esc(c.category),!S.opt.off.includes(catKey(c)),'checkbox'):'').join('')}</div></fieldset>`;
 const views={
-  cover(){const o=S.opt;return `<main class="cover">${ART}<form id="setup"><div><h1 class="sr">Laura & Tevon: Non-Clinical Date Night</h1><p class="lead">Answer the question for a point, or pass it across the table and draw a Sip card.</p></div>
+  cover(){const o=S.opt;return `<main class="cover">${ART}<form id="setup"><div><h1 class="sr">Haley & Tevon: Non-Clinical Date Night</h1><p class="lead">Answer the question for a point, or pass it across the table and draw a Sip card.</p></div>
 ${CATS?cats('spill','Spill questions')+cats('sip','Sip cards'):''}
 <fieldset><legend>Who goes first</legend><div class="opts">${radio('f-c','first','coin','Coin toss',o.first==='coin')}${NAMES.map((n,i)=>radio('f-'+i,'first',i,n,o.first===''+i)).join('')}</div><p class="note">The longest name usually starts. You both have five letters.</p></fieldset>
 <fieldset><legend>Play to</legend><div class="opts">${[5,7,10].map(n=>radio('g-'+n,'goal',n,n+' points',o.goal===n)).join('')}</div></fieldset>

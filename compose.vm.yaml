@@ -1,0 +1,60 @@
+# The complete setup for date-nite.live, on a machine where Traefik runs in Docker
+# with a network named "proxy". Select it with COMPOSE_FILE=compose.vm.yaml in .env.
+name: date-nite
+
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: date_night
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      default:
+        aliases:
+          - date-nite-db
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "date_night"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  seed:
+    image: terrybrooks/date-nite:seed-latest
+    environment:
+      PGHOST: date-nite-db
+      PGUSER: postgres
+      PGDATABASE: date_night
+      PGPASSWORD: ${DB_ADMIN_PASSWORD}
+      READER_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    networks:
+      - default
+    depends_on:
+      db:
+        condition: service_healthy
+
+  game:
+    image: terrybrooks/date-nite:game-latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://date_night_reader:${DB_PASSWORD}@date-nite-db:5432/date_night
+    ports:
+      - "7070:8000"
+    networks:
+      default:
+      proxy:
+        aliases:
+          - date-nite
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+networks:
+  default:
+  proxy:
+    external: true
+
+volumes:
+  db-data:

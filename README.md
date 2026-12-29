@@ -79,7 +79,7 @@ These steps are for a machine where Traefik v3 runs in Docker with a network nam
 `proxy`, an HTTPS entrypoint named `websecure`, a certificate resolver named `le`
 and the file provider.
 
-1. Copy `compose.yaml`, `compose.traefik.yaml` and `.env.example` there, and run
+1. Copy `compose.vm.yaml` and `.env.example` there, and run
    `cp .env.example .env`.
 2. In `.env`, set both database passwords and uncomment the `COMPOSE_FILE` line.
 3. `docker login`, if the images are private, then `docker compose up -d`
@@ -87,7 +87,9 @@ and the file provider.
 5. Copy `traefik/date-nite.yaml` into Traefik's dynamic folder, such as
    `/opt/traefik/dynamic/`. Traefik loads it without a restart.
 
-`compose.traefik.yaml` puts the game on Traefik's network and publishes no port.
+`compose.vm.yaml` is complete on its own. The game joins two networks: `default` to
+reach the database, and `proxy` for Traefik. It also publishes port 7070, which skips
+Traefik's HTTPS. Remove its `ports` lines once Traefik uses `http://date-nite:8000`.
 
 Leave `TLS_CERT` and `TLS_KEY` empty in `.env`: Traefik handles HTTPS. The game has
 no sign-in, so turn on `date-nite-login` in that file to keep a public address private.

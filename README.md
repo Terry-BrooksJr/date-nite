@@ -7,7 +7,7 @@ read-only API and a PostgreSQL database that holds the cards.
 
 1. `cp .env.example .env`, then set `DB_ADMIN_PASSWORD` and `DB_PASSWORD`.
 2. `docker login`, if the images are private, then `docker compose up -d`
-3. Open `http://<this computer's address>:8080` on a phone on the same network.
+3. Open `http://<this computer's address>:7070` on a phone on the same network.
 
 The `seed` service runs at each start and loads
 `db/date_night_complete_schema_and_seed.sql` only if a card table is missing or empty. `docker compose logs seed` shows what it did. The database is reachable
@@ -56,7 +56,7 @@ intermediate certificates after it in the same file) and its unencrypted key:
     TLS_CERT=/certs/fullchain.pem
     TLS_KEY=/certs/privkey.pem
 
-The game is then at `https://<host>:8080`; plain HTTP stops working on that port.
+The game is then at `https://<host>:7070`; plain HTTP stops working on that port.
 
 **Verify the database's certificate.** Add its CA certificate to `DATABASE_URL`:
 

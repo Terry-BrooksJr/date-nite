@@ -21,23 +21,19 @@ services:
 
   # Creates the read-only user and loads the cards into empty tables, then exits.
   seed:
-    image: postgres:17-bookworm
-    command: ["sh", "/db/load.sh"]
+    image: ${IMAGE:-terrybrooks/date-nite}:seed-${TAG:-latest}
     environment:
       PGHOST: date-nite-db
       PGUSER: postgres
       PGDATABASE: date_night
       PGPASSWORD: *admin
       READER_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
-    volumes:
-      - ./db:/db:ro
     depends_on:
       db:
         condition: service_healthy
 
   game:
-    build: .
-    image: date-nite
+    image: ${IMAGE:-terrybrooks/date-nite}:game-${TAG:-latest}
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL:-postgresql://date_night_reader:${DB_PASSWORD}@date-nite-db:5432/date_night}

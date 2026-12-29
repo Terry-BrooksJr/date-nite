@@ -6,7 +6,7 @@ read-only API and a PostgreSQL database that holds the cards.
 ## Run it
 
 1. `cp .env.example .env`, then set `DB_ADMIN_PASSWORD` and `DB_PASSWORD`.
-2. `docker compose up -d --build`
+2. `docker login`, if the images are private, then `docker compose up -d`
 3. Open `http://<this computer's address>:8080` on a phone on the same network.
 
 The `seed` service runs at each start and loads
@@ -17,9 +17,11 @@ only from the other containers, and the game's user can only read.
 
     docker compose down -v && docker compose up -d
 
+The script is inside the `seed` image, so build that again first.
+
 **Use an external PostgreSQL** by setting `DATABASE_URL`, then start only the game:
 
-    docker compose up -d --build --no-deps game
+    docker compose up -d --no-deps game
 
 It needs both tables described in `schemas/`; the game only runs `SELECT` on it.
 For a database on the Docker host itself, use `host.docker.internal` as the host.
@@ -27,6 +29,21 @@ For a database on the Docker host itself, use `host.docker.internal` as the host
 There is no sign-in: anyone who can reach the port can play and read the cards.
 On a machine with a public address, set `BIND_ADDRESS` in `.env` to limit that.
 Scores and cards players write themselves stay in that phone's browser.
+
+## Publish a new version
+
+Compose pulls two tags from the `terrybrooks/date-nite` Docker Hub repository:
+`game-latest` and `seed-latest`. From this source folder, build and push both with:
+
+    docker compose -f compose.yaml -f compose.build.yaml build --push
+
+Then, on the machine that runs the game:
+
+    docker compose pull && docker compose up -d
+
+Set `TAG` on both sides to use a version other than `latest`. To run from source
+without Docker Hub, set `COMPOSE_FILE=compose.yaml:compose.build.yaml` in `.env`
+and use `docker compose up -d --build`.
 
 ## TLS certificates
 
@@ -62,9 +79,10 @@ These steps are for a machine where Traefik v3 runs in Docker with a network nam
 `proxy`, an HTTPS entrypoint named `websecure`, a certificate resolver named `le`
 and the file provider.
 
-1. Clone this repository there and run `cp .env.example .env`.
+1. Copy `compose.yaml`, `compose.traefik.yaml` and `.env.example` there, and run
+   `cp .env.example .env`.
 2. In `.env`, set both database passwords and uncomment the `COMPOSE_FILE` line.
-3. `docker compose up -d --build`
+3. `docker login`, if the images are private, then `docker compose up -d`
 4. Point DNS for `date-nite.live` at the machine, and wait until it resolves.
 5. Copy `traefik/date-nite.yaml` into Traefik's dynamic folder, such as
    `/opt/traefik/dynamic/`. Traefik loads it without a restart.

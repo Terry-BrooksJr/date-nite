@@ -1,0 +1,7 @@
+# Adds the build steps to compose.yaml, for the machine that holds the source.
+#   Build and push: docker compose -f compose.yaml -f compose.build.yaml build --push
+services:
+  seed:
+    build: ./db
+  game:
+    build: .

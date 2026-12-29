@@ -8,6 +8,11 @@ services:
       POSTGRES_PASSWORD: &admin ${DB_ADMIN_PASSWORD:?Set DB_ADMIN_PASSWORD in .env}
     volumes:
       - db-data:/var/lib/postgresql/data
+    # A unique name, since a shared proxy network may hold another "db".
+    networks:
+      default:
+        aliases:
+          - date-nite-db
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "date_night"]
       interval: 3s
@@ -19,7 +24,7 @@ services:
     image: postgres:17-bookworm
     command: ["sh", "/db/load.sh"]
     environment:
-      PGHOST: db
+      PGHOST: date-nite-db
       PGUSER: postgres
       PGDATABASE: date_night
       PGPASSWORD: *admin
@@ -35,7 +40,7 @@ services:
     image: date-nite
     restart: unless-stopped
     environment:
-      DATABASE_URL: ${DATABASE_URL:-postgresql://date_night_reader:${DB_PASSWORD}@db:5432/date_night}
+      DATABASE_URL: ${DATABASE_URL:-postgresql://date_night_reader:${DB_PASSWORD}@date-nite-db:5432/date_night}
       TLS_CERT: ${TLS_CERT:-}
       TLS_KEY: ${TLS_KEY:-}
     user: "${RUN_AS:-65534:65534}"

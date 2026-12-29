@@ -58,14 +58,18 @@ Let's Encrypt's `live/` folder does, copy the real files in.
 
 ## Behind Traefik
 
-`traefik/date-nite.yaml` is a dynamic configuration for Traefik v3's file
-provider. It expects an HTTPS entrypoint named `websecure` and a certificate
-resolver named `le`.
+These steps are for a machine where Traefik v3 runs in Docker with a network named
+`proxy`, an HTTPS entrypoint named `websecure`, a certificate resolver named `le`
+and the file provider.
 
-1. Point DNS for `date-nite.live` at the Traefik server, and wait until it resolves.
-2. Check `$host` and `$backend` at the top of the file. The Traefik server must be
-   able to reach `$backend`.
-3. Copy it into Traefik's dynamic folder. Traefik loads it without a restart.
+1. Clone this repository there and run `cp .env.example .env`.
+2. In `.env`, set both database passwords and uncomment the `COMPOSE_FILE` line.
+3. `docker compose up -d --build`
+4. Point DNS for `date-nite.live` at the machine, and wait until it resolves.
+5. Copy `traefik/date-nite.yaml` into Traefik's dynamic folder, such as
+   `/opt/traefik/dynamic/`. Traefik loads it without a restart.
+
+`compose.traefik.yaml` puts the game on Traefik's network and publishes no port.
 
 Leave `TLS_CERT` and `TLS_KEY` empty in `.env`: Traefik handles HTTPS. The game has
 no sign-in, so turn on `date-nite-login` in that file to keep a public address private.

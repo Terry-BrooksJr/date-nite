@@ -3,7 +3,7 @@
 # /opt/traefik/dynamic, once DNS for $host points at the Traefik server.
 # Before that, every certificate request fails and counts toward a limit.
 {{ $host := "date-nite.live" }}
-{{ $backend := "http://100.95.208.12:8080" }}
+{{ $backend := "http://date-nite:8000" }}
 
 http:
   routers:

@@ -6,6 +6,11 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: ${DATABASE_URL:?Copy .env.example to .env and set DATABASE_URL}
+      TLS_CERT: ${TLS_CERT:-}
+      TLS_KEY: ${TLS_KEY:-}
+    user: "${RUN_AS:-65534:65534}"
+    volumes:
+      - "${CERT_DIR:-./certs}:/certs:ro"
     ports:
       - "${PORT:-8080}:8000"
     extra_hosts:
